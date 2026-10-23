@@ -10,8 +10,10 @@ unit, API, component, and E2E layers.
 ## Prerequisites
 
 - .NET 8 SDK
-- Node.js 20+
-- `dotnet-ef` CLI: `dotnet tool install --global dotnet-ef --version 8.0.11`
+- Node.js 20.19+
+- `dotnet-ef` CLI (only needed if you plan to add or change EF Core migrations — the
+  committed migration applies automatically via `Database.Migrate()` at startup, so it is
+  not required just to run the app or its tests): `dotnet tool install --global dotnet-ef --version 8.0.11`
 
 ## First-time setup
 
@@ -33,6 +35,10 @@ unit, API, component, and E2E layers.
    ```powershell
    dotnet dev-certs https --trust
    ```
+
+   Accept the Windows prompt if one appears. Without this, the browser refuses the Api's
+   HTTPS endpoint and every frontend request fails for reasons that look nothing like a
+   certificate problem.
 
 4. Install frontend dependencies and the Playwright browser:
 
