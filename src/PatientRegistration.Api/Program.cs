@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -69,8 +70,12 @@ builder.Services.AddCors(options =>
         .AllowAnyHeader()
         .AllowAnyMethod()));
 
-builder.Services.AddControllers();
+// Sex (and any future enum DTO field) is serialized/deserialized as its string name (e.g.
+// "Female") rather than its numeric ordinal, matching what the frontend and these tests send.
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -101,6 +106,13 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+// Registered first so it wraps every downstream middleware/endpoint below (UseCors,
+// UseAuthentication, UseAuthorization, MapControllers) and can catch exceptions from any
+// of them. This is ordering among middleware; the fail-fast check just below is a plain
+// synchronous guard clause (not middleware), so its position relative to this line doesn't
+// affect request-handling semantics either way.
+app.UseExceptionHandler();
 
 // Fail fast, synchronously, right after the host is built — app.Configuration has every
 // source merged by now (including WebApplicationFactory's test overrides), so this check
