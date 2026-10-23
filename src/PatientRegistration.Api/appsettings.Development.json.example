@@ -1,0 +1,9 @@
+{
+  "Jwt": {
+    "Key": "REPLACE-ME-generate-your-own-key-of-at-least-32-characters"
+  },
+  "Auth": {
+    "Username": "tonyl",
+    "Password": "register"
+  }
+}
