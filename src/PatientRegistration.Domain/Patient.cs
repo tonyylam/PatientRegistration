@@ -66,6 +66,11 @@ public sealed class Patient
             throw new DomainValidationException("Address is required.");
         }
 
+        if (!Enum.IsDefined(sex))
+        {
+            throw new DomainValidationException("Sex is not a recognised value.");
+        }
+
         if (dateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
         {
             throw new DomainValidationException("Date of birth cannot be in the future.");

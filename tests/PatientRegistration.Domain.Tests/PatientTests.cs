@@ -78,4 +78,13 @@ public class PatientTests
 
         Assert.Equal("Address is required.", exception.Message);
     }
+
+    [Fact]
+    public void Register_rejects_an_undefined_sex_value()
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Patient.Register(ValidName, ValidDateOfBirth, (Sex)99, ValidContact, ValidAddress));
+
+        Assert.Equal("Sex is not a recognised value.", exception.Message);
+    }
 }

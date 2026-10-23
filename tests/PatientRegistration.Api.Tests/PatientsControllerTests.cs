@@ -70,17 +70,29 @@ public sealed class PatientsControllerTests : IClassFixture<PatientRegistrationA
 
     /// <summary>
     /// Builds a correctly signed token that expired ten minutes ago, to prove lifetime
-    /// validation is actually on (and that ClockSkew is zero).
+    /// validation is actually on. Ten minutes is well outside even the ASP.NET Core
+    /// *default* 5-minute clock skew, so this alone does not prove ClockSkew is zero —
+    /// see <see cref="CreateTokenExpiredWithinDefaultClockSkew"/> for that.
     /// </summary>
-    private static string CreateExpiredToken()
+    private static string CreateExpiredToken() => CreateTokenThatExpired(TimeSpan.FromMinutes(10));
+
+    /// <summary>
+    /// Builds a correctly signed token that expired only 30 seconds ago — well inside the
+    /// ASP.NET Core *default* 5-minute clock skew window. This only returns 401 because
+    /// Program.cs sets ClockSkew = TimeSpan.Zero; with the default skew in place, this
+    /// token would still validate as current and the request would succeed.
+    /// </summary>
+    private static string CreateTokenExpiredWithinDefaultClockSkew() => CreateTokenThatExpired(TimeSpan.FromSeconds(30));
+
+    private static string CreateTokenThatExpired(TimeSpan howLongAgo)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(PatientRegistrationApiFactory.JwtKey));
         var token = new JwtSecurityToken(
             issuer: PatientRegistrationApiFactory.JwtIssuer,
             audience: PatientRegistrationApiFactory.JwtAudience,
             claims: [new Claim(JwtRegisteredClaimNames.Sub, PatientRegistrationApiFactory.ValidUsername)],
-            notBefore: DateTime.UtcNow.AddMinutes(-20),
-            expires: DateTime.UtcNow.AddMinutes(-10),
+            notBefore: DateTime.UtcNow.Add(-howLongAgo).AddMinutes(-10),
+            expires: DateTime.UtcNow.Add(-howLongAgo),
             signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
 
         return new JwtSecurityTokenHandler().WriteToken(token);
@@ -122,6 +134,18 @@ public sealed class PatientsControllerTests : IClassFixture<PatientRegistrationA
         var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", CreateExpiredToken());
+
+        var response = await client.GetAsync("/api/patients");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_token_expired_within_the_default_clock_skew_window_still_returns_401()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", CreateTokenExpiredWithinDefaultClockSkew());
 
         var response = await client.GetAsync("/api/patients");
 

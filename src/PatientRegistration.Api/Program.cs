@@ -120,7 +120,7 @@ app.UseExceptionHandler();
 // the lazy AddJwtBearer options callback below) means a missing/misconfigured key stops
 // startup immediately instead of surfacing as an undiagnosed 500 on the first request.
 var jwtKey = app.Configuration[$"{JwtOptions.SectionName}:Key"];
-if (string.IsNullOrWhiteSpace(jwtKey))
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 {
     throw new InvalidOperationException(
         "Jwt:Key is not configured. Copy appsettings.Development.json.example to "
