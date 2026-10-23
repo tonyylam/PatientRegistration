@@ -14,18 +14,7 @@ export interface Patient {
   postalCode: string;
 }
 
-export interface NewPatient {
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  sex: string;
-  phoneNumber: string | null;
-  email: string | null;
-  street: string;
-  city: string;
-  state: string;
-  postalCode: string;
-}
+export type NewPatient = Omit<Patient, 'id'>;
 
 export function listPatients(): Promise<Patient[]> {
   return apiRequest<Patient[]>('/api/patients');
