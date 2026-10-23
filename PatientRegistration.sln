@@ -11,6 +11,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{7564B1C6
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PatientRegistration.Domain.Tests", "tests\PatientRegistration.Domain.Tests\PatientRegistration.Domain.Tests.csproj", "{9B2947E4-E310-4053-9CD6-EFEEC9031E65}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PatientRegistration.Application", "src\PatientRegistration.Application\PatientRegistration.Application.csproj", "{53961755-85C1-4182-BE1F-ABD3629BCCC6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PatientRegistration.Application.Tests", "tests\PatientRegistration.Application.Tests\PatientRegistration.Application.Tests.csproj", "{67A93734-B627-4690-BF98-76E1C9E32E64}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,9 +32,19 @@ Global
 		{9B2947E4-E310-4053-9CD6-EFEEC9031E65}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B2947E4-E310-4053-9CD6-EFEEC9031E65}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9B2947E4-E310-4053-9CD6-EFEEC9031E65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{53961755-85C1-4182-BE1F-ABD3629BCCC6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53961755-85C1-4182-BE1F-ABD3629BCCC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53961755-85C1-4182-BE1F-ABD3629BCCC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53961755-85C1-4182-BE1F-ABD3629BCCC6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{67A93734-B627-4690-BF98-76E1C9E32E64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{67A93734-B627-4690-BF98-76E1C9E32E64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{67A93734-B627-4690-BF98-76E1C9E32E64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{67A93734-B627-4690-BF98-76E1C9E32E64}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C86EFF92-EACF-4D70-907F-A262F1FA85B5} = {35FFD445-2294-4DB8-B73C-680162268592}
 		{9B2947E4-E310-4053-9CD6-EFEEC9031E65} = {7564B1C6-5362-45A5-B263-533D350C2CAA}
+		{53961755-85C1-4182-BE1F-ABD3629BCCC6} = {35FFD445-2294-4DB8-B73C-680162268592}
+		{67A93734-B627-4690-BF98-76E1C9E32E64} = {7564B1C6-5362-45A5-B263-533D350C2CAA}
 	EndGlobalSection
 EndGlobal
