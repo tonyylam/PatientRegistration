@@ -37,18 +37,13 @@ builder.Services
         // registration time), so this reads builder.Configuration only after the host has
         // finished assembling it — including any configuration WebApplicationFactory injects
         // for integration tests, which is merged in during builder.Build(), after this
-        // delegate is registered but before it is ever invoked.
+        // delegate is registered but before it is ever invoked. The fail-fast validation of
+        // Jwt:Key lives separately, immediately after builder.Build(), so by the time this
+        // callback runs (lazily, on the first request) a valid key is already guaranteed.
         var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
             ?? throw new InvalidOperationException(
                 "Missing Jwt configuration section. Copy appsettings.Development.json.example to "
                 + "appsettings.Development.json and set Jwt:Key.");
-
-        if (string.IsNullOrWhiteSpace(jwtOptions.Key))
-        {
-            throw new InvalidOperationException(
-                "Jwt:Key is not configured. Copy appsettings.Development.json.example to "
-                + "appsettings.Development.json and generate a key of at least 32 characters.");
-        }
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -106,6 +101,19 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+// Fail fast, synchronously, right after the host is built — app.Configuration has every
+// source merged by now (including WebApplicationFactory's test overrides), so this check
+// sees the real value in both production and tests. Checking here (rather than only inside
+// the lazy AddJwtBearer options callback below) means a missing/misconfigured key stops
+// startup immediately instead of surfacing as an undiagnosed 500 on the first request.
+var jwtKey = app.Configuration[$"{JwtOptions.SectionName}:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException(
+        "Jwt:Key is not configured. Copy appsettings.Development.json.example to "
+        + "appsettings.Development.json and generate a key of at least 32 characters.");
+}
 
 // Tests boot the app with an in-memory SQLite database they create themselves, so the
 // startup migration is skipped under the Testing environment.
