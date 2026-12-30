@@ -68,11 +68,11 @@ read from `Auth:Username` / `Auth:Password` — there is no user store and no si
 
 ## Running the tests
 
-| Layer | Command |
-|---|---|
-| Domain + application unit tests, EF Core/SQLite round trip, API integration tests | `dotnet test` |
-| Frontend component tests (Vitest + React Testing Library) | `cd frontend; npm test` |
-| End-to-end tests (Playwright — starts both servers itself) | `cd frontend; npm run test:e2e` |
+| Layer | Command | Expected tests (all passing) |
+|---|---|---|
+| Domain + application unit tests, EF Core/SQLite round trip, API integration tests | `dotnet test` | 68 |
+| Frontend component tests (Vitest + React Testing Library) | `cd frontend; npm test` | 7 |
+| End-to-end tests (Playwright — starts both servers itself) | `cd frontend; npm run test:e2e` | 10 |
 
 ## API
 
