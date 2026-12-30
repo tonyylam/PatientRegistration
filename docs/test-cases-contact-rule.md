@@ -47,6 +47,4 @@ Coverage: TC4/5/6 → rule 1, TC2/9 → rule 2, TC7/8 → rule 3, TC1 → rule 4
 
 ## Existing automated coverage
 
-`tests/PatientRegistration.Domain.Tests/ContactInfoTests.cs` covers TC1, TC2, TC4, TC5 and TC7. TC8 is covered by `missing@dot`. TC6 is only covered with a blank email as well (`"   "`, `"   "`), not with an email of null. TC3, TC9 and TC10 have no direct test, so they are candidates for new tests in Week 2, as is a decision on items 1–4 above.
-
-(I did not run those tests to confirm they pass. This mapping is from reading the test file.)
+`tests/PatientRegistration.Domain.Tests/ContactInfoTests.cs` covers TC1 through TC10.

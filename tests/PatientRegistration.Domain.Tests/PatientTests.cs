@@ -32,27 +32,6 @@ public class PatientTests
     }
 
     [Fact]
-    public void Register_allows_a_date_of_birth_of_today()
-    {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-        var patient = Patient.Register(ValidName, today, Sex.Unspecified, ValidContact, ValidAddress);
-
-        Assert.Equal(today, patient.DateOfBirth);
-    }
-
-    [Fact]
-    public void Register_rejects_a_date_of_birth_in_the_future()
-    {
-        var tomorrow = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
-
-        var exception = Assert.Throws<DomainValidationException>(
-            () => Patient.Register(ValidName, tomorrow, Sex.Female, ValidContact, ValidAddress));
-
-        Assert.Equal("Date of birth cannot be in the future.", exception.Message);
-    }
-
-    [Fact]
     public void Register_rejects_a_missing_name()
     {
         var exception = Assert.Throws<DomainValidationException>(
@@ -87,4 +66,30 @@ public class PatientTests
 
         Assert.Equal("Sex is not a recognised value.", exception.Message);
     }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(-36500)] //represents 100 years ago
+    public void Register_accepts_a_valid_date_of_birth(int daysFromToday)
+    {
+        var dateOfBirth = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(daysFromToday));
+
+        var patient = Patient.Register(ValidName, dateOfBirth, Sex.Female, ValidContact, ValidAddress);
+
+        Assert.Equal(dateOfBirth, patient.DateOfBirth);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3650)] //represents 10 years in the future
+    public void Register_rejects_a_date_of_birth_in_the_future(int daysFromToday)
+    {
+        var dateOfBirth = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(daysFromToday));
+
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Patient.Register(ValidName, dateOfBirth, Sex.Female, ValidContact, ValidAddress));
+
+        Assert.Equal("Date of birth cannot be in the future.", exception.Message);
+    }    
 }

@@ -22,18 +22,18 @@ Ranked using likelihood, impact and detectability, as in `risk-matrix-eligibilit
 
 ## 3. Test levels
 
-The numbers are the count of automated test cases as of Week 1 (88 in total). Details are in `test-level-map.md`.
+The numbers are the count of automated test cases as of Week 2 (91 in total). Details are in `test-level-map.md`.
 
 | Level | Tests | Main risks covered | Run with |
 |---|---|---|---|
-| Unit: domain | 34 | 3, 4 (validation rules) | `dotnet test` |
+| Unit: domain | 37 | 3, 4 (validation rules) | `dotnet test` |
 | Unit: application | 8 | 3 (handlers do not save invalid patients) | `dotnet test` |
 | Integration: data | 6 | 1 (mapping and migrations against SQLite) | `dotnet test` |
 | Integration: API | 23 | 2, 3 (auth, status codes, error shapes) | `dotnet test` |
 | Component: UI | 7 | 2 (route guard), 3 (form handling) | `cd frontend; npm test` |
 | End-to-end | 10 | 1 (UI, API and database agree) | `cd frontend; npm run test:e2e` |
 
-The suite is roughly a pyramid: the largest group is unit tests (42 of 88, about 46%), and end-to-end is 10 of 88 (about 12%). The aim is to catch each risk at the cheapest level that can reveal it, and keep the browser tests for whole-workflow checks.
+The suite is roughly a pyramid: the largest group is unit tests (45 of 91, about 49%), and end-to-end is 10 of 91 (about 11%). The aim is to catch each risk at the cheapest level that can reveal it, and keep the browser tests for whole-workflow checks.
 
 **Gaps.** Contract tests (none; API shape is only checked indirectly through end-to-end tests), exploratory testing (nothing documented), accessibility, security scanning beyond auth, and performance.
 
