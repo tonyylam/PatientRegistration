@@ -1,7 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { listPatients, type Patient } from '../api/patients';
 import { useAuth } from '../context/AuthContext';
+
+const cellStyle: CSSProperties = {
+  padding: '0.75rem 1rem',
+  textAlign: 'left',
+  verticalAlign: 'middle',
+  borderBottom: '1px solid #e5e7eb',
+};
+
+const headerCellStyle: CSSProperties = {
+  ...cellStyle,
+  fontSize: '0.75rem',
+  fontWeight: 600,
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+  color: '#6b7280',
+  background: '#f9fafb',
+  borderBottom: '2px solid #d1d5db',
+};
 
 export function PatientListPage() {
   const { logout } = useAuth();
@@ -58,26 +76,42 @@ export function PatientListPage() {
       )}
 
       {patients !== null && patients.length > 0 && (
-        <table data-testid="patient-list">
+        <table
+          data-testid="patient-list"
+          style={{
+            width: '100%',
+            tableLayout: 'fixed',
+            borderCollapse: 'collapse',
+            border: '1px solid #e5e7eb',
+          }}
+        >
+          <colgroup>
+            <col style={{ width: '35%' }} />
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '15%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Date of birth</th>
-              <th>Sex</th>
-              <th>Contact</th>
+              <th style={headerCellStyle}>Name</th>
+              <th style={headerCellStyle}>Date of birth</th>
+              <th style={headerCellStyle}>Sex</th>
+              <th style={headerCellStyle}>Contact</th>
             </tr>
           </thead>
           <tbody>
             {patients.map((patient) => (
               <tr key={patient.id} data-testid="patient-row">
-                <td>
+                <td style={cellStyle}>
                   <Link to={`/patients/${patient.id}`}>
                     {patient.lastName}, {patient.firstName}
                   </Link>
                 </td>
-                <td>{patient.dateOfBirth}</td>
-                <td>{patient.sex}</td>
-                <td>{patient.phoneNumber ?? patient.email}</td>
+                <td style={{ ...cellStyle, fontVariantNumeric: 'tabular-nums' }}>{patient.dateOfBirth}</td>
+                <td style={cellStyle}>{patient.sex}</td>
+                <td style={{ ...cellStyle, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {patient.phoneNumber ?? patient.email}
+                </td>
               </tr>
             ))}
           </tbody>
