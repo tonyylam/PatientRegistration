@@ -44,14 +44,26 @@ public class ContactInfoTests
     }
 
     [Theory]
-    [InlineData("not-an-email")]
-    [InlineData("missing@dot")]
-    [InlineData("@example.com")]
-    [InlineData("spaces in@example.com")]
-    public void Constructor_rejects_malformed_email(string email)
+    [InlineData(null, "not-an-email")]
+    [InlineData(null, "missing@dot")]
+    [InlineData(null, "@example.com")]
+    [InlineData(null, "spaces in@example.com")]
+    [InlineData("555-0100", "bad-email")]
+    public void Constructor_rejects_malformed_email(string? phone, string? email)
     {
-        var exception = Assert.Throws<DomainValidationException>(() => new ContactInfo(null, email));
+        var exception = Assert.Throws<DomainValidationException>(() => new ContactInfo(phone, email));
 
         Assert.Equal("Email is not a valid email address.", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("555-0100", "ada@example.com")]
+    [InlineData(null, "a@b.c")]
+    public void Constructor_accepts_valid_contact_details(string? phone, string? email)
+    {
+        var contact = new ContactInfo(phone, email);
+
+        Assert.Equal(phone, contact.PhoneNumber);
+        Assert.Equal(email, contact.Email);
     }
 }
