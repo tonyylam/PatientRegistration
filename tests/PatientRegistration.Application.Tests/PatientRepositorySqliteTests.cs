@@ -45,7 +45,8 @@ public sealed class PatientRepositorySqliteTests : IAsyncLifetime
             new DateOnly(1815, 12, 10),
             Sex.Female,
             new ContactInfo("555-0100", "ada@example.com"),
-            new Address("1 Main St", "Springfield", "IL", "62701"));
+            new Address("1 Main St", "Springfield", "IL", "62701"),
+            TimeProvider.System);
 
         await new PatientRepository(_writeContext).AddAsync(patient, CancellationToken.None);
 
@@ -72,7 +73,8 @@ public sealed class PatientRepositorySqliteTests : IAsyncLifetime
             new DateOnly(1906, 12, 9),
             Sex.Female,
             new ContactInfo("555-0199", null),
-            new Address("2 Oak Ave", "Arlington", "VA", "22201"));
+            new Address("2 Oak Ave", "Arlington", "VA", "22201"),
+            TimeProvider.System);
 
         await new PatientRepository(_writeContext).AddAsync(patient, CancellationToken.None);
 
@@ -104,7 +106,8 @@ public sealed class PatientRepositorySqliteTests : IAsyncLifetime
                 new DateOnly(1815, 12, 10),
                 Sex.Female,
                 new ContactInfo("555-0100", null),
-                new Address("1 Main St", "Springfield", "IL", "62701")),
+                new Address("1 Main St", "Springfield", "IL", "62701"),
+                TimeProvider.System),
             CancellationToken.None);
         await repository.AddAsync(
             Patient.Register(
@@ -112,7 +115,8 @@ public sealed class PatientRepositorySqliteTests : IAsyncLifetime
                 new DateOnly(1912, 6, 23),
                 Sex.Male,
                 new ContactInfo(null, "alan@example.com"),
-                new Address("3 Elm Rd", "Wilmslow", "CHS", "SK9")),
+                new Address("3 Elm Rd", "Wilmslow", "CHS", "SK9"),
+                TimeProvider.System),
             CancellationToken.None);
 
         await using var readContext = CreateContext();
@@ -131,7 +135,8 @@ public sealed class PatientRepositorySqliteTests : IAsyncLifetime
             new DateOnly(1815, 12, 10),
             Sex.Female,
             new ContactInfo("555-0100", null),
-            new Address("1 Main St", "Springfield", "IL", "62701"));
+            new Address("1 Main St", "Springfield", "IL", "62701"),
+            TimeProvider.System);
         await new PatientRepository(_writeContext).AddAsync(patient, CancellationToken.None);
 
         // Microsoft.EntityFrameworkCore.Sqlite stores Guid columns as upper-invariant TEXT

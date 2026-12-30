@@ -23,6 +23,7 @@ builder.Services.AddDbContext<PatientDbContext>(options =>
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 
 // Application use cases
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RegisterPatientHandler>();
 builder.Services.AddScoped<GetPatientHandler>();
 builder.Services.AddScoped<ListPatientsHandler>();

@@ -49,7 +49,8 @@ public sealed class Patient
         DateOnly dateOfBirth,
         Sex sex,
         ContactInfo contact,
-        Address address)
+        Address address,
+        TimeProvider timeProvider)
     {
         if (name is null)
         {
@@ -71,7 +72,7 @@ public sealed class Patient
             throw new DomainValidationException("Sex is not a recognised value.");
         }
 
-        if (dateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
+        if (dateOfBirth > DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime))
         {
             throw new DomainValidationException("Date of birth cannot be in the future.");
         }

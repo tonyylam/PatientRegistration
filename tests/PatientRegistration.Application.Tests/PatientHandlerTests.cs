@@ -1,9 +1,12 @@
+using Microsoft.Extensions.Time.Testing;
 using PatientRegistration.Domain;
 
 namespace PatientRegistration.Application.Tests;
 
 public class PatientHandlerTests
 {
+    private static readonly FakeTimeProvider Clock = new(new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero));
+
     private static RegisterPatientRequest ValidRequest() => new(
         FirstName: "Ada",
         LastName: "Lovelace",
@@ -20,7 +23,7 @@ public class PatientHandlerTests
     public async Task Register_returns_a_response_describing_the_new_patient()
     {
         var repository = new FakePatientRepository();
-        var handler = new RegisterPatientHandler(repository);
+        var handler = new RegisterPatientHandler(repository, Clock);
 
         var response = await handler.HandleAsync(ValidRequest(), CancellationToken.None);
 
@@ -41,7 +44,7 @@ public class PatientHandlerTests
     public async Task Register_then_get_round_trips_the_patient()
     {
         var repository = new FakePatientRepository();
-        var registered = await new RegisterPatientHandler(repository)
+        var registered = await new RegisterPatientHandler(repository, Clock)
             .HandleAsync(ValidRequest(), CancellationToken.None);
 
         var fetched = await new GetPatientHandler(repository)
@@ -66,7 +69,7 @@ public class PatientHandlerTests
     public async Task List_returns_every_registered_patient()
     {
         var repository = new FakePatientRepository();
-        var registerHandler = new RegisterPatientHandler(repository);
+        var registerHandler = new RegisterPatientHandler(repository, Clock);
         await registerHandler.HandleAsync(ValidRequest(), CancellationToken.None);
         await registerHandler.HandleAsync(
             ValidRequest() with { FirstName = "Grace", LastName = "Hopper" },
@@ -92,7 +95,7 @@ public class PatientHandlerTests
     public async Task Register_surfaces_domain_validation_failures()
     {
         var repository = new FakePatientRepository();
-        var handler = new RegisterPatientHandler(repository);
+        var handler = new RegisterPatientHandler(repository, Clock);
         var futureDateOfBirth = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
 
         var exception = await Assert.ThrowsAsync<DomainValidationException>(
@@ -107,7 +110,7 @@ public class PatientHandlerTests
     public async Task Register_does_not_persist_an_invalid_patient()
     {
         var repository = new FakePatientRepository();
-        var handler = new RegisterPatientHandler(repository);
+        var handler = new RegisterPatientHandler(repository, Clock);
 
         await Assert.ThrowsAsync<DomainValidationException>(
             () => handler.HandleAsync(
@@ -124,7 +127,7 @@ public class PatientHandlerTests
         var repository = new FakePatientRepository();
         using var cts = new CancellationTokenSource();
 
-        await new RegisterPatientHandler(repository).HandleAsync(ValidRequest(), cts.Token);
+        await new RegisterPatientHandler(repository, Clock).HandleAsync(ValidRequest(), cts.Token);
 
         Assert.Equal(cts.Token, repository.LastTokenReceived);
     }

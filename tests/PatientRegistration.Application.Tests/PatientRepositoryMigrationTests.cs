@@ -56,7 +56,8 @@ public sealed class PatientRepositoryMigrationTests : IAsyncLifetime
             new DateOnly(1815, 12, 10),
             Sex.Female,
             new ContactInfo("555-0100", "ada@example.com"),
-            new Address("1 Main St", "Springfield", "IL", "62701"));
+            new Address("1 Main St", "Springfield", "IL", "62701"),
+            TimeProvider.System);
 
         await new PatientRepository(_writeContext).AddAsync(patient, CancellationToken.None);
 
