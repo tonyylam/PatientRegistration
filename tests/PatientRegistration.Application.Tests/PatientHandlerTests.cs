@@ -96,7 +96,7 @@ public class PatientHandlerTests
     {
         var repository = new FakePatientRepository();
         var handler = new RegisterPatientHandler(repository, Clock);
-        var futureDateOfBirth = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
+        var futureDateOfBirth = DateOnly.FromDateTime(Clock.GetUtcNow().UtcDateTime).AddDays(1);
 
         var exception = await Assert.ThrowsAsync<DomainValidationException>(
             () => handler.HandleAsync(
@@ -119,6 +119,30 @@ public class PatientHandlerTests
 
         var patients = await new ListPatientsHandler(repository).HandleAsync(CancellationToken.None);
         Assert.Empty(patients);
+    }
+
+    [Fact]
+    public async Task Register_lets_a_repository_failure_propagate()
+    {
+        var failure = new InvalidOperationException("The database is unavailable.");
+        var handler = new RegisterPatientHandler(new FailingPatientRepository(failure), Clock);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => handler.HandleAsync(ValidRequest(), CancellationToken.None));
+
+        Assert.Same(failure, exception);
+    }
+
+    [Fact]
+    public async Task Get_lets_a_repository_failure_propagate()
+    {
+        var failure = new InvalidOperationException("The database is unavailable.");
+        var handler = new GetPatientHandler(new FailingPatientRepository(failure));
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => handler.HandleAsync(Guid.NewGuid(), CancellationToken.None));
+
+        Assert.Same(failure, exception);
     }
 
     [Fact]

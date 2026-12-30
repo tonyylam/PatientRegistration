@@ -22,18 +22,18 @@ Ranked using likelihood, impact and detectability, as in `risk-matrix-eligibilit
 
 ## 3. Test levels
 
-The numbers are the count of automated test cases as of Week 2 (91 in total). Details are in `test-level-map.md`.
+The numbers are the count of automated test cases as of Week 2 (95 in total). Details are in `test-level-map.md`.
 
 | Level | Tests | Main risks covered | Run with |
 |---|---|---|---|
-| Unit: domain | 37 | 3, 4 (validation rules) | `dotnet test` |
-| Unit: application | 8 | 3 (handlers do not save invalid patients) | `dotnet test` |
+| Unit: domain | 39 | 3, 4 (validation rules) | `dotnet test` |
+| Unit: application | 10 | 3 (handlers do not save invalid patients), plus how handlers behave when the repository fails | `dotnet test` |
 | Integration: data | 6 | 1 (mapping and migrations against SQLite) | `dotnet test` |
 | Integration: API | 23 | 2, 3 (auth, status codes, error shapes) | `dotnet test` |
 | Component: UI | 7 | 2 (route guard), 3 (form handling) | `cd frontend; npm test` |
 | End-to-end | 10 | 1 (UI, API and database agree) | `cd frontend; npm run test:e2e` |
 
-The suite is roughly a pyramid: the largest group is unit tests (45 of 91, about 49%), and end-to-end is 10 of 91 (about 11%). The aim is to catch each risk at the cheapest level that can reveal it, and keep the browser tests for whole-workflow checks.
+The suite is roughly a pyramid: the largest group is unit tests (49 of 95, about 52%), and end-to-end is 10 of 95 (about 11%). The aim is to catch each risk at the cheapest level that can reveal it, and keep the browser tests for whole-workflow checks.
 
 **Gaps.** Contract tests (none; API shape is only checked indirectly through end-to-end tests), exploratory testing (nothing documented), accessibility, security scanning beyond auth, and performance.
 
@@ -48,7 +48,7 @@ The suite is roughly a pyramid: the largest group is unit tests (45 of 91, about
 - Synthetic only. No real patient data in tests, logs or screenshots.
 - Deterministic: tests build their own data and do not depend on one another.
 - Data-layer tests use a real SQLite database. Handler tests use an in-memory fake repository.
-- Dates that depend on "today" need care, because they can behave differently near midnight or in other time zones.
+- Time-dependent code takes an injected `TimeProvider`, so tests freeze the clock instead of reading the real one. This keeps date tests deterministic, including the midnight edge cases.
 
 ## 6. Entry criteria
 
@@ -66,7 +66,7 @@ A change is ready when all of these hold:
 
 ## 8. Next steps
 
-- Verify the time-zone lead (risk 4) and decide whether "today" should use the user's date or the server's.
+- Decide whether "today" should use the user's date or the server's (risk 4). The frozen clock makes this easy to test once the rule is decided.
 - Add a contract check so a renamed field fails a fast test instead of only an end-to-end test.
 - Run a first exploratory session and record notes.
 - Add the three commands to CI (Week 10).

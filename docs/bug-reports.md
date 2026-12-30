@@ -75,7 +75,7 @@ POST /api/patients   ->  400 Bad Request
 ```
 Server date (UTC) is 2026-12-30, and the submitted date of birth is 2026-12-31.
 
-**Suspected cause (not confirmed):** `Patient.Register` compares the date of birth with `DateTime.UtcNow`, so the check uses the server's UTC date rather than the user's local date. Whether "today" should follow the user's location or the server's is a requirements question to raise with the product owner. The existing boundary test uses today's UTC date, so it would not catch this.
+**Suspected cause (not confirmed):** `Patient.Register` compares the date of birth with the UTC date from its injected clock (the system clock in production), so the check uses the server's UTC date rather than the user's local date. Whether "today" should follow the user's location or the server's is a requirements question to raise with the product owner. The existing boundary tests freeze the clock and treat the UTC date as correct, so they would not catch this. `Register_rejects_the_next_date_one_second_before_midnight_utc` records the current behavior: if the rule changes to follow the user's date, that is the test to revisit.
 
 ---
 

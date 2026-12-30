@@ -29,16 +29,16 @@ Scope: the patient registration workflow (login, register a patient, list patien
 
 1. **Fastest vs. most realistic feedback:** unit tests are fastest and E2E tests are most realistic. A single test can't be both, because realism requires starting real components, and that is what makes tests slow.
 2. **Most expensive bug to catch late:** a mis-identified patient, where the wrong name, date of birth or contact details are saved or shown (for example a field mapped to the wrong column). Clinical or billing decisions may then be made against the wrong person, and the bad record can spread to other systems before anyone notices. Fixing it means correcting the data, finding what used it, and telling the people affected, which costs far more than fixing the code. The domain and data-mapping tests are the cheapest place to catch it.
-3. **Shape of the suite:** 91 tests (the number the test runners report: each `[InlineData]` row counts as its own test). It is roughly a pyramid, though wide in the middle:
+3. **Shape of the suite:** 95 tests (the number the test runners report: each `[InlineData]` row counts as its own test). It is roughly a pyramid, though wide in the middle:
 
    | Level | Tests |
    |---|---|
-   | Unit (domain) | 37 |
-   | Unit (application) | 8 |
+   | Unit (domain) | 39 |
+   | Unit (application) | 10 |
    | Integration (data) | 6 |
    | Integration (API) | 23 |
    | Component (UI) | 7 |
    | End-to-end | 10 |
 
-   Unit tests are the largest group (45 of 91, about 49%) and the cheapest to run. E2E tests are 10 of 91 (about 11%), and component tests are the smallest group at 7. The API layer (23) is heavy for an app this size. That is reasonable because it holds auth and error-shape rules, but it is worth watching. The top (10 E2E tests) is also a little large for the number of workflows, so some could move down to component tests.
+   Unit tests are the largest group (49 of 95, about 52%) and the cheapest to run. E2E tests are 10 of 95 (about 11%), and component tests are the smallest group at 7. The API layer (23) is heavy for an app this size. That is reasonable because it holds auth and error-shape rules, but it is worth watching. The top (10 E2E tests) is also a little large for the number of workflows, so some could move down to component tests.
 4. **A risk no current test covers:** duplicate or look-alike patients. The design spec deliberately leaves out uniqueness checks, because two people can share a name and date of birth. That was a sound decision, but it means nothing warns a registrar who creates a second record for the same person by accident. Two records for one patient split their history, which is a patient-safety risk in healthcare. No test, and no feature, covers it. A first step would be to write down the acceptance criteria for "possible duplicate" and decide whether the system should warn rather than block.
