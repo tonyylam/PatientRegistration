@@ -49,6 +49,7 @@ public class ContactInfoTests
     [InlineData(null, "@example.com")]
     [InlineData(null, "spaces in@example.com")]
     [InlineData("555-0100", "bad-email")]
+    [InlineData(null, " ada@example.com ")]
     public void Constructor_rejects_malformed_email(string? phone, string? email)
     {
         var exception = Assert.Throws<DomainValidationException>(() => new ContactInfo(phone, email));
@@ -65,5 +66,17 @@ public class ContactInfoTests
 
         Assert.Equal(phone, contact.PhoneNumber);
         Assert.Equal(email, contact.Email);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("+1 (555) 0100")]
+    // Documents current behavior: no phone format rule exists yet (see test-cases-contact-rule.md, open question 1).
+    public void Constructor_accepts_nonnumeric_phone_number(string phone)
+    {
+        var contact = new ContactInfo(phone, null);
+
+        Assert.Equal(phone, contact.PhoneNumber);
+        Assert.Null(contact.Email);
     }
 }
