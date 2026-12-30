@@ -20,7 +20,7 @@ This is a draft written by Claude from the week's files. **Edit the answers into
 - Ten test cases and a decision table for one rule, with open requirement questions (`test-cases-contact-rule.md`).
 - A scored risk matrix with a "what I would not test first" section (`risk-matrix-eligibility.md`).
 - Three structured bug reports with severity and priority reasoning (`bug-reports.md`).
-- A one-to-two page test strategy tied to a real working app with 72 tests (`test-strategy.md`).
+- A one-to-two page test strategy tied to a real working app with 85 tests (`test-strategy.md`).
 
 ## 4. What should I improve next week?
 
